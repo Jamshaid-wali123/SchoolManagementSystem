@@ -1,0 +1,180 @@
+ @model SchoolManagementSystem.Models.ViewModels.SchoolDashboardViewModel
+
+@{
+    ViewData["Title"] = "School Dashboard";
+
+    bool canManageClasses =
+        Model.UserRole == "SchoolOwner" ||
+        Model.UserRole == "Principal" ||
+        Model.UserRole == "VicePrincipal";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="mb-4">
+        <h1>@Model.SchoolName</h1>
+        <p class="text-muted">
+            School Code: @Model.SchoolCode
+        </p>
+    </div>
+
+    <div class="alert alert-primary">
+        <strong>Your Role:</strong> @Model.UserRole
+    </div>
+
+    <hr />
+
+    <h2 class="mb-4">School Management Modules</h2>
+
+    <div class="row g-4">
+
+        @if (Model.CanManageStudents)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Students"
+                   asp-action="Index"
+                   asp-route-schoolId="@Model.SchoolId"
+                   class="text-decoration-none text-dark">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h4>Students</h4>
+                            <p>Manage student records and information.</p>
+                            <span class="badge bg-success">
+                                Open Student Management →
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+
+        @if (canManageClasses)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Classes"
+                   asp-action="Index"
+                   asp-route-schoolId="@Model.SchoolId"
+                   class="text-decoration-none text-dark">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h4>Classes & Sections</h4>
+                            <p>Manage school classes and their sections.</p>
+                            <span class="badge bg-success">
+                                Open Class Management →
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+
+        @if (Model.CanManageStaff)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h4>Staff Management</h4>
+                        <p>Manage teachers and school staff.</p>
+                        <span class="badge bg-secondary">Coming Soon</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.CanManageFees)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h4>Fees Management</h4>
+                        <p>Manage student fees and payments.</p>
+                        <span class="badge bg-secondary">Coming Soon</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.CanManageAttendance)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Attendance"
+                   asp-action="Index"
+                   asp-route-schoolId="@Model.SchoolId"
+                   class="text-decoration-none text-dark">
+
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h4>Attendance</h4>
+                            <p>Mark and manage daily student attendance.</p>
+
+                            <span class="badge bg-success">
+                                Open Attendance Management →
+                            </span>
+                        </div>
+                    </div>
+
+                </a>
+            </div>
+        }
+
+        @if (Model.CanManageAdmissions)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h4>Admissions</h4>
+                        <p>Manage new student admissions.</p>
+                        <span class="badge bg-secondary">Coming Soon</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.CanManageLibrary)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h4>Library</h4>
+                        <p>Manage books and library records.</p>
+                        <span class="badge bg-secondary">Coming Soon</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.CanManageTransport)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h4>Transport</h4>
+                        <p>Manage school transport services.</p>
+                        <span class="badge bg-secondary">Coming Soon</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <div class="mt-4">
+        <a asp-controller="SchoolPortal"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to My Schools
+        </a>
+    </div>
+
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    a .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15) !important;
+    }
+</style>

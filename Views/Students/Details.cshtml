@@ -1,0 +1,130 @@
+```cshtml
+@model SchoolManagementSystem.Models.Entities.Student
+
+@{
+    ViewData["Title"] = "Student Details";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Student Details</h2>
+
+        <a asp-action="Index"
+           asp-route-schoolId="@Model.SchoolId"
+           class="btn btn-secondary">
+            Back to Students
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">@Model.FullName</h4>
+            <small>Admission Number: @Model.AdmissionNumber</small>
+        </div>
+
+        <div class="card-body">
+
+            <h5 class="mb-3">Personal Information</h5>
+
+            <dl class="row">
+
+                <dt class="col-sm-4">Student Name</dt>
+                <dd class="col-sm-8">@Model.FullName</dd>
+
+                <dt class="col-sm-4">Admission Number</dt>
+                <dd class="col-sm-8">@Model.AdmissionNumber</dd>
+
+                <dt class="col-sm-4">Gender</dt>
+                <dd class="col-sm-8">
+                    @(Model.Gender ?? "Not provided")
+                </dd>
+
+                <dt class="col-sm-4">Date of Birth</dt>
+                <dd class="col-sm-8">
+                    @(Model.DateOfBirth?.ToString("dd MMM yyyy")
+                        ?? "Not provided")
+                </dd>
+
+                <dt class="col-sm-4">Admission Date</dt>
+                <dd class="col-sm-8">
+                    @Model.AdmissionDate.ToString("dd MMM yyyy")
+                </dd>
+
+                <dt class="col-sm-4">School</dt>
+                <dd class="col-sm-8">
+                    @(Model.School?.Name ?? "Not available")
+                </dd>
+
+            </dl>
+
+            <hr />
+
+            <h5 class="mb-3">Class & Section Information</h5>
+
+            <dl class="row">
+
+                <dt class="col-sm-4">Class</dt>
+                <dd class="col-sm-8">
+                    @(Model.SchoolClass?.Name ?? "Not Assigned")
+                </dd>
+
+                <dt class="col-sm-4">Section</dt>
+                <dd class="col-sm-8">
+                    @(Model.SchoolSection?.Name ?? "Not Assigned")
+                </dd>
+
+            </dl>
+
+            <hr />
+
+            <h5 class="mb-3">Parent / Guardian Information</h5>
+
+            <dl class="row">
+
+                <dt class="col-sm-4">Guardian Name</dt>
+                <dd class="col-sm-8">
+                    @(Model.GuardianName ?? "Not provided")
+                </dd>
+
+                <dt class="col-sm-4">Guardian Phone</dt>
+                <dd class="col-sm-8">
+                    @(Model.GuardianPhone ?? "Not provided")
+                </dd>
+
+                <dt class="col-sm-4">Address</dt>
+                <dd class="col-sm-8">
+                    @(Model.Address ?? "Not provided")
+                </dd>
+
+            </dl>
+
+            <hr />
+
+            <h5 class="mb-3">Account Status</h5>
+
+            @if (Model.IsActive)
+            {
+                <span class="badge bg-success">Active</span>
+            }
+            else
+            {
+                <span class="badge bg-danger">Inactive</span>
+            }
+
+            @if (Model.IsActive)
+            {
+                <div class="mt-4">
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-primary">
+                        Edit Student
+                    </a>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+```

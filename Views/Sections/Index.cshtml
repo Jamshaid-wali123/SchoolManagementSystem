@@ -1,0 +1,118 @@
+
+@model IEnumerable<SchoolManagementSystem.Models.Entities.SchoolSection>
+
+@{
+    ViewData["Title"] = "Section Management";
+    var sections = Model.ToList();
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Section Management</h2>
+            <p class="text-muted mb-0">
+                Class: <strong>@ViewBag.ClassName</strong>
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           asp-route-schoolClassId="@ViewBag.ClassId"
+           class="btn btn-primary">
+            + Add New Section
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5>Total Sections: @sections.Count</h5>
+            <h6 class="text-success">
+                Active Sections: @sections.Count(s => s.IsActive)
+            </h6>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (!sections.Any())
+            {
+                <div class="alert alert-info">
+                    No sections have been created for this class yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Section Name</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th style="width: 220px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in sections)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(item.Description)
+                                            ? "N/A"
+                                            : item.Description)
+                                    </td>
+                                    <td>
+                                        @if (item.IsActive)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-warning">
+                                            Edit
+                                        </a>
+
+                                        @if (item.IsActive)
+                                        {
+                                            <form asp-action="Deactivate"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('Deactivate this section?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-danger">
+                                                    Deactivate
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <a asp-controller="Classes"
+       asp-action="Index"
+       asp-route-schoolId="@ViewBag.SchoolId"
+       class="btn btn-secondary mt-3">
+        Back to Classes
+    </a>
+</div>

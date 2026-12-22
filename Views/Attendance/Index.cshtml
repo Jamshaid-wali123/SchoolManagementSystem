@@ -1,0 +1,213 @@
+ @model SchoolManagementSystem.Models.ViewModels.AttendanceViewModel
+
+@{
+    ViewData["Title"] = "Attendance Management";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Attendance Management</h2>
+            <p class="text-muted mb-0">@ViewBag.SchoolName</p>
+        </div>
+
+        <a asp-controller="Attendance"
+           asp-action="History"
+           asp-route-schoolId="@Model.SchoolId"
+           class="btn btn-outline-primary">
+            View Attendance History
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Select Class and Date</h5>
+        </div>
+
+        <div class="card-body">
+            <form asp-controller="Attendance"
+                  asp-action="Index"
+                  method="get">
+
+                <input type="hidden"
+                       name="schoolId"
+                       value="@Model.SchoolId" />
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Class</label>
+
+                        <select name="schoolClassId"
+                                class="form-select"
+                                asp-items="ViewBag.Classes"
+                                required>
+                            <option value="">Select Class</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Section</label>
+
+                        <select name="schoolSectionId"
+                                class="form-select"
+                                asp-items="ViewBag.Sections">
+                            <option value="">All Sections</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Attendance Date</label>
+
+                        <input type="date"
+                               name="attendanceDate"
+                               class="form-control"
+                               value="@Model.AttendanceDate.ToString("yyyy-MM-dd")"
+                               required />
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Load Students
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Students.Any())
+    {
+        <form asp-controller="Attendance"
+              asp-action="Save"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="SchoolId" />
+            <input type="hidden" asp-for="SchoolClassId" />
+            <input type="hidden" asp-for="SchoolSectionId" />
+
+            <input type="hidden"
+                   asp-for="AttendanceDate"
+                   value="@Model.AttendanceDate.ToString("yyyy-MM-dd")" />
+
+            <div class="card shadow-sm">
+
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Student Attendance</h5>
+
+                    <span class="badge bg-primary">
+                        Total Students: @Model.Students.Count
+                    </span>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 60px;">#</th>
+                                    <th>Admission Number</th>
+                                    <th>Student Name</th>
+                                    <th style="min-width: 150px;">Status</th>
+                                    <th style="min-width: 200px;">Remarks</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @for (int i = 0; i < Model.Students.Count; i++)
+                                {
+                                    <tr>
+                                        <td>@(i + 1)</td>
+
+                                        <td>
+                                            @Model.Students[i].AdmissionNumber
+
+                                            <input type="hidden"
+                                                   asp-for="Students[i].StudentId" />
+
+                                            <input type="hidden"
+                                                   asp-for="Students[i].AdmissionNumber" />
+
+                                            <input type="hidden"
+                                                   asp-for="Students[i].StudentName" />
+                                        </td>
+
+                                        <td>
+                                            @Model.Students[i].StudentName
+                                        </td>
+
+                                        <td>
+                                            <select asp-for="Students[i].Status"
+                                                    class="form-select">
+                                                <option value="Present">Present</option>
+                                                <option value="Absent">Absent</option>
+                                                <option value="Late">Late</option>
+                                                <option value="Leave">Leave</option>
+                                            </select>
+                                        </td>
+
+                                        <td>
+                                            <input asp-for="Students[i].Remarks"
+                                                   class="form-control"
+                                                   placeholder="Optional remarks" />
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-3">
+
+                        <a asp-controller="SchoolPortal"
+                           asp-action="Dashboard"
+                           asp-route-schoolId="@Model.SchoolId"
+                           class="btn btn-secondary">
+                            Back to Dashboard
+                        </a>
+
+                        <button type="submit" class="btn btn-success">
+                            Save Attendance
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </form>
+    }
+    else if (Model.SchoolClassId != Guid.Empty)
+    {
+        <div class="alert alert-info">
+            No active students found in the selected class or section.
+        </div>
+    }
+
+</div>

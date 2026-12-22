@@ -1,0 +1,164 @@
+
+@model SchoolManagementSystem.Models.ViewModels.MembershipIndexViewModel
+
+@{
+    ViewData["Title"] = "School Memberships";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>School Membership Management</h2>
+
+        <a asp-action="Create"
+           asp-route-schoolId="@Model.SelectedSchoolId"
+           class="btn btn-primary">
+            Add Member
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <form asp-action="Index" method="get" class="mb-4">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Select School</label>
+
+                <select name="schoolId"
+                        class="form-select"
+                        onchange="this.form.submit()">
+
+                    <option value="">-- Select School --</option>
+
+                    @foreach (var school in Model.Schools)
+                    {
+                        if (Model.SelectedSchoolId == school.Id)
+                        {
+                            <option value="@school.Id" selected>
+                                @school.Name (@school.Code)
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@school.Id">
+                                @school.Name (@school.Code)
+                            </option>
+                        }
+                    }
+
+                </select>
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.SelectedSchoolId.HasValue)
+    {
+        <div class="alert alert-info">
+            Please select a school to view its members.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">School Members</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (Model.Memberships.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var member in Model.Memberships)
+                                {
+                                    <tr>
+                                        <td>@member.User.FullName</td>
+                                        <td>@member.User.Email</td>
+                                        <td>
+                                            <span class="badge bg-info text-dark">
+                                                @member.Role
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (member.IsActive)
+                                            {
+                                                <span class="badge bg-success">
+                                                    Active
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">
+                                                    Inactive
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @member.JoinedAtUtc.ToString("dd MMM yyyy")
+                                        </td>
+                                        <td>
+                                            <form asp-action="ToggleStatus"
+                                                  method="post">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@member.Id" />
+
+                                                @Html.AntiForgeryToken()
+
+                                                @if (member.IsActive)
+                                                {
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-danger"
+                                                            onclick="return confirm('Deactivate this membership?');">
+                                                        Deactivate
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success">
+                                                        Activate
+                                                    </button>
+                                                }
+
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-0">
+                        No members found for this school.
+                    </div>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>

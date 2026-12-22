@@ -1,0 +1,225 @@
+
+@model SchoolManagementSystem.Models.ViewModels.StudentCreateViewModel
+
+@{
+    ViewData["Title"] = "Register Student";
+}
+
+<h2>Register New Student</h2>
+
+<p class="text-muted">
+    School: @ViewBag.SchoolName
+</p>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+
+        <form asp-action="Create" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="SchoolId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="AdmissionNumber"
+                       class="form-label"></label>
+                <input asp-for="AdmissionNumber"
+                       class="form-control"
+                       placeholder="Example: BFS-2026-001" />
+                <span asp-validation-for="AdmissionNumber"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FullName"
+                       class="form-label"></label>
+                <input asp-for="FullName"
+                       class="form-control"
+                       placeholder="Enter student full name" />
+                <span asp-validation-for="FullName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Gender"
+                       class="form-label"></label>
+                <select asp-for="Gender" class="form-select">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+                <span asp-validation-for="Gender"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DateOfBirth"
+                       class="form-label"></label>
+                <input asp-for="DateOfBirth"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="DateOfBirth"
+                      class="text-danger"></span>
+            </div>
+
+            <hr />
+
+            <h5>Class Assignment</h5>
+
+            <div class="mb-3">
+                <label asp-for="SchoolClassId"
+                       class="form-label">
+                    Class
+                </label>
+
+                <select asp-for="SchoolClassId"
+                        asp-items="ViewBag.Classes"
+                        class="form-select">
+                    <option value="">-- Select Class (Optional) --</option>
+                </select>
+
+                <span asp-validation-for="SchoolClassId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SchoolSectionId"
+                       class="form-label">
+                    Section
+                </label>
+
+                <select asp-for="SchoolSectionId"
+                        asp-items="ViewBag.Sections"
+                        class="form-select">
+                    <option value="">-- Select Section (Optional) --</option>
+                </select>
+
+                <span asp-validation-for="SchoolSectionId"
+                      class="text-danger"></span>
+
+                <small class="text-muted">
+                    Select a class first. Sections belong to their respective classes.
+                </small>
+            </div>
+
+            <hr />
+
+            <h5>Parent / Guardian Information</h5>
+
+            <div class="mb-3">
+                <label asp-for="GuardianName"
+                       class="form-label"></label>
+                <input asp-for="GuardianName"
+                       class="form-control" />
+                <span asp-validation-for="GuardianName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GuardianPhone"
+                       class="form-label"></label>
+                <input asp-for="GuardianPhone"
+                       class="form-control"
+                       placeholder="03XXXXXXXXX" />
+                <span asp-validation-for="GuardianPhone"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Address"
+                       class="form-label"></label>
+                <textarea asp-for="Address"
+                          class="form-control"
+                          rows="3"></textarea>
+                <span asp-validation-for="Address"
+                      class="text-danger"></span>
+            </div>
+
+            <hr />
+
+            <div class="mb-3">
+                <label asp-for="AdmissionDate"
+                       class="form-label"></label>
+                <input asp-for="AdmissionDate"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="AdmissionDate"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Register Student
+            </button>
+
+            <a asp-action="Index"
+               asp-route-schoolId="@Model.SchoolId"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const classDropdown =
+                document.getElementById("SchoolClassId");
+
+            const sectionDropdown =
+                document.getElementById("SchoolSectionId");
+
+            classDropdown.addEventListener("change", async function () {
+
+                const classId = this.value;
+
+                sectionDropdown.innerHTML =
+                    '<option value="">-- Select Section (Optional) --</option>';
+
+                if (!classId) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(
+                        `/Students/GetSections?schoolClassId=${encodeURIComponent(classId)}`
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load sections.");
+                    }
+
+                    const sections = await response.json();
+
+                    sections.forEach(function (section) {
+
+                        const option = document.createElement("option");
+
+                        option.value = section.id;
+                        option.textContent = section.name;
+
+                        sectionDropdown.appendChild(option);
+                    });
+                }
+                catch (error) {
+                    console.error(error);
+
+                    alert(
+                        "Unable to load sections. Please try again."
+                    );
+                }
+            });
+        });
+    </script>
+}

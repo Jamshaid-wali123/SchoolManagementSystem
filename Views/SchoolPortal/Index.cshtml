@@ -1,0 +1,74 @@
+
+@model SchoolManagementSystem.Models.ViewModels.SchoolSelectionViewModel
+
+@{
+    ViewData["Title"] = "My Schools";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">My Schools</h2>
+
+    <p class="text-muted">
+        Select a school to open its dashboard.
+    </p>
+
+    @if (!Model.Memberships.Any())
+    {
+        <div class="alert alert-info">
+            You are not currently assigned to any active school.
+            Please contact your administrator.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+
+            @foreach (var membership in Model.Memberships)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                @membership.School.Name
+                            </h5>
+
+                            <p class="text-muted mb-2">
+                                School Code: @membership.School.Code
+                            </p>
+
+                            <p>
+                                <strong>Your Role:</strong>
+                                <span class="badge bg-primary">
+                                    @membership.Role
+                                </span>
+                            </p>
+
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="badge bg-success">
+                                    Active
+                                </span>
+                            </p>
+
+                            <a asp-controller="SchoolPortal"
+                               asp-action="Dashboard"
+                               asp-route-schoolId="@membership.SchoolId"
+                               class="btn btn-primary w-100">
+                                Open School Dashboard
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

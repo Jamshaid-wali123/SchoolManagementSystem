@@ -1,0 +1,233 @@
+ @model SchoolManagementSystem.Models.ViewModels.AttendanceHistoryViewModel
+
+@{
+    ViewData["Title"] = "Attendance History";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="mb-4">
+        <h2>Attendance History</h2>
+        <p class="text-muted">@Model.SchoolName</p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Filter Attendance Records</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Attendance"
+                  asp-action="History"
+                  method="get">
+
+                <input type="hidden"
+                       name="SchoolId"
+                       value="@Model.SchoolId" />
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Class</label>
+
+                        <select name="SchoolClassId"
+                                class="form-select"
+                                asp-items="ViewBag.Classes">
+                            <option value="">All Classes</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Section</label>
+
+                        <select name="SchoolSectionId"
+                                class="form-select"
+                                asp-items="ViewBag.Sections">
+                            <option value="">All Sections</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">From Date</label>
+
+                        <input type="date"
+                               name="FromDate"
+                               class="form-control"
+                               value="@Model.FromDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">To Date</label>
+
+                        <input type="date"
+                               name="ToDate"
+                               class="form-control"
+                               value="@Model.ToDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Search Attendance
+                </button>
+
+                <a asp-controller="Attendance"
+                   asp-action="History"
+                   asp-route-schoolId="@Model.SchoolId"
+                   class="btn btn-outline-secondary">
+                    Clear Filters
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-primary h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Records</h6>
+                    <h3>@Model.TotalRecords</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Present</h6>
+                    <h3 class="text-success">@Model.PresentCount</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-danger h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Absent</h6>
+                    <h3 class="text-danger">@Model.AbsentCount</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-warning h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Late</h6>
+                    <h3 class="text-warning">@Model.LateCount</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-info h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Leave</h6>
+                    <h3 class="text-info">@Model.LeaveCount</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h5 class="mb-0">Attendance Records</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Admission Number</th>
+                            <th>Student Name</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Records.Any())
+                        {
+                            @for (int i = 0; i < Model.Records.Count; i++)
+                            {
+                                var record = Model.Records[i];
+
+                                var badgeClass = record.Status switch
+                                {
+                                    "Present" => "bg-success",
+                                    "Absent" => "bg-danger",
+                                    "Late" => "bg-warning text-dark",
+                                    "Leave" => "bg-info text-dark",
+                                    _ => "bg-secondary"
+                                };
+
+                                <tr>
+                                    <td>@(i + 1)</td>
+
+                                    <td>
+                                        @record.AttendanceDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>@record.AdmissionNumber</td>
+
+                                    <td>@record.StudentName</td>
+
+                                    <td>@record.ClassName</td>
+
+                                    <td>@record.SectionName</td>
+
+                                    <td>
+                                        <span class="badge @badgeClass">
+                                            @record.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(record.Remarks)
+                                            ? "-"
+                                            : record.Remarks)
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8"
+                                    class="text-center text-muted py-4">
+                                    No attendance records found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <a asp-controller="SchoolPortal"
+               asp-action="Dashboard"
+               asp-route-schoolId="@Model.SchoolId"
+               class="btn btn-secondary mt-3">
+                Back to Dashboard
+            </a>
+
+        </div>
+    </div>
+
+</div>

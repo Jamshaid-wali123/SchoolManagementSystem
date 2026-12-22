@@ -1,0 +1,126 @@
+
+@model SchoolManagementSystem.Models.ViewModels.MembershipCreateViewModel
+
+@{
+    ViewData["Title"] = "Add School Member";
+
+    var schoolRoles = new[]
+    {
+        "SchoolOwner",
+        "Principal",
+        "VicePrincipal",
+        "Accountant",
+        "AdmissionOfficer",
+        "Teacher",
+        "ClassTeacher",
+        "Librarian",
+        "TransportManager",
+        "Student",
+        "Parent",
+        "Receptionist"
+    };
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Add School Member</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <form asp-action="Create" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SchoolId"
+                                   class="form-label"></label>
+
+                            <select asp-for="SchoolId"
+                                    asp-items="ViewBag.Schools"
+                                    class="form-select">
+
+                                <option value="">
+                                    -- Select School --
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="SchoolId"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="UserEmail"
+                                   class="form-label"></label>
+
+                            <input asp-for="UserEmail"
+                                   class="form-control"
+                                   placeholder="Enter registered user email" />
+
+                            <span asp-validation-for="UserEmail"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Role"
+                                   class="form-label"></label>
+
+                            <select asp-for="Role"
+                                    class="form-select">
+
+                                <option value="">
+                                    -- Select Role --
+                                </option>
+
+                                @foreach (var role in schoolRoles)
+                                {
+                                    <option value="@role">
+                                        @role
+                                    </option>
+                                }
+
+                            </select>
+
+                            <span asp-validation-for="Role"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+
+                            <a asp-action="Index"
+                               asp-route-schoolId="@Model.SchoolId"
+                               class="btn btn-secondary">
+                                Back
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Add Member
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
