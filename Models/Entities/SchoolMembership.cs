@@ -17,8 +17,10 @@ namespace SchoolManagementSystem.Models.Entities
 
         public DateTime JoinedAtUtc { get; set; } = DateTime.UtcNow;
 
+        // Navigation property to School
         public School School { get; set; } = null!;
 
+        // Navigation property to ApplicationUser
         public ApplicationUser User { get; set; } = null!;
     }
 }

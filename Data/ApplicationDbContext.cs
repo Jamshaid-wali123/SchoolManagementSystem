@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SchoolManagementSystem.Models;
@@ -19,6 +20,7 @@ namespace SchoolManagementSystem.Data
         public DbSet<SchoolClass> SchoolClasses => Set<SchoolClass>();
         public DbSet<SchoolSection> SchoolSections => Set<SchoolSection>();
         public DbSet<Attendance> Attendances => Set<Attendance>();
+        public DbSet<StaffAttendance> StaffAttendances => Set<StaffAttendance>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -138,7 +140,7 @@ namespace SchoolManagementSystem.Data
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-            // Attendance
+            // Student Attendance
             builder.Entity<Attendance>(entity =>
             {
                 entity.Property(a => a.Status)
@@ -154,7 +156,6 @@ namespace SchoolManagementSystem.Data
                 entity.Property(a => a.AttendanceDate)
                     .HasColumnType("date");
 
-                // One record per student per school per date
                 entity.HasIndex(a => new
                 {
                     a.SchoolId,
@@ -173,6 +174,49 @@ namespace SchoolManagementSystem.Data
                     .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne<ApplicationUser>()
+                    .WithMany()
+                    .HasForeignKey(a => a.MarkedByUserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Staff Attendance
+            builder.Entity<StaffAttendance>(entity =>
+            {
+                entity.Property(a => a.StaffUserId)
+                    .IsRequired();
+
+                entity.Property(a => a.MarkedByUserId)
+                    .IsRequired();
+
+                entity.Property(a => a.Status)
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.Property(a => a.Remarks)
+                    .HasMaxLength(300);
+
+                entity.Property(a => a.AttendanceDate)
+                    .HasColumnType("date");
+
+                // One record per staff member per school per date
+                entity.HasIndex(a => new
+                {
+                    a.SchoolId,
+                    a.StaffUserId,
+                    a.AttendanceDate
+                }).IsUnique();
+
+                entity.HasOne(a => a.School)
+                    .WithMany()
+                    .HasForeignKey(a => a.SchoolId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.StaffUser)
+                    .WithMany()
+                    .HasForeignKey(a => a.StaffUserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.MarkedByUser)
                     .WithMany()
                     .HasForeignKey(a => a.MarkedByUserId)
                     .OnDelete(DeleteBehavior.Restrict);

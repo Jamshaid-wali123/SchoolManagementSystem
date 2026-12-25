@@ -1,0 +1,114 @@
+
+@model SchoolManagementSystem.Models.ViewModels.StaffEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Staff";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0">Edit Staff Role</h4>
+                    <p class="text-muted mb-0 mt-1">
+                        @ViewBag.SchoolName
+                    </p>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form asp-controller="Staff"
+                          asp-action="Edit"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               asp-for="SchoolId" />
+
+                        <input type="hidden"
+                               asp-for="UserId" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger">
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="FullName"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="FullName"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Role"
+                                   class="form-label">
+                            </label>
+
+                            <select asp-for="Role"
+                                    asp-items="ViewBag.StaffRoles"
+                                    class="form-select">
+                                <option value="">
+                                    Select Staff Role
+                                </option>
+                            </select>
+
+                            <span asp-validation-for="Role"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            Changing this role updates the staff member's
+                            role in this school only. Their global Identity
+                            role will remain unchanged.
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+
+                            <a asp-controller="Staff"
+                               asp-action="Index"
+                               asp-route-schoolId="@Model.SchoolId"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Save Changes
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

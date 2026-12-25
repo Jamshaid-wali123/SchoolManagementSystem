@@ -64,6 +64,47 @@
     }
     else
     {
+        <!-- Membership Summary -->
+
+        <div class="row mb-4">
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-primary">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Members</h6>
+                        <h2 class="text-primary">
+                            @Model.TotalMembers
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-success">
+                    <div class="card-body">
+                        <h6 class="text-muted">Active Members</h6>
+                        <h2 class="text-success">
+                            @Model.ActiveMembers
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-danger">
+                    <div class="card-body">
+                        <h6 class="text-muted">Inactive Members</h6>
+                        <h2 class="text-danger">
+                            @Model.InactiveMembers
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Members Table -->
+
         <div class="card shadow-sm">
             <div class="card-header">
                 <h5 class="mb-0">School Members</h5>
@@ -92,12 +133,15 @@
                                 {
                                     <tr>
                                         <td>@member.User.FullName</td>
+
                                         <td>@member.User.Email</td>
+
                                         <td>
                                             <span class="badge bg-info text-dark">
                                                 @member.Role
                                             </span>
                                         </td>
+
                                         <td>
                                             @if (member.IsActive)
                                             {
@@ -112,9 +156,11 @@
                                                 </span>
                                             }
                                         </td>
+
                                         <td>
                                             @member.JoinedAtUtc.ToString("dd MMM yyyy")
                                         </td>
+
                                         <td>
                                             <form asp-action="ToggleStatus"
                                                   method="post">

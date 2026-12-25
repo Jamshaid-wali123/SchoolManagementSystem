@@ -1,0 +1,185 @@
+
+@model SchoolManagementSystem.Models.ViewModels.StaffAttendanceViewModel
+
+@{
+    ViewData["Title"] = "Staff Attendance";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Staff Attendance</h2>
+            <p class="text-muted mb-0">@Model.SchoolName</p>
+        </div>
+
+        <a asp-controller="SchoolPortal"
+           asp-action="Dashboard"
+           asp-route-schoolId="@Model.SchoolId"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form asp-controller="StaffAttendance"
+                  asp-action="Index"
+                  method="get"
+                  class="row align-items-end g-3">
+
+                <input type="hidden"
+                       name="schoolId"
+                       value="@Model.SchoolId" />
+
+                <div class="col-md-4">
+                    <label class="form-label">
+                        Attendance Date
+                    </label>
+
+                    <input type="date"
+                           name="attendanceDate"
+                           value="@Model.AttendanceDate.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Load Attendance
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <form asp-controller="StaffAttendance"
+          asp-action="Save"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               asp-for="SchoolId" />
+
+        <input type="hidden"
+               asp-for="SchoolName" />
+
+        <input type="hidden"
+               asp-for="AttendanceDate"
+               value="@Model.AttendanceDate.ToString("yyyy-MM-dd")" />
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">
+                    Staff Members
+                    <span class="badge bg-primary">
+                        @Model.StaffMembers.Count
+                    </span>
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (!Model.StaffMembers.Any())
+                {
+                    <div class="alert alert-info mb-0">
+                        No active staff members found.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Staff Name</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @for (int i = 0; i < Model.StaffMembers.Count; i++)
+                                {
+                                    <tr>
+                                        <td>@(i + 1)</td>
+
+                                        <td>
+                                            <strong>
+                                                @Model.StaffMembers[i].FullName
+                                            </strong>
+
+                                            <input type="hidden"
+                                                   asp-for="StaffMembers[i].UserId" />
+                                        </td>
+
+                                        <td>
+                                            @Model.StaffMembers[i].Email
+                                        </td>
+
+                                        <td>
+                                            <select asp-for="StaffMembers[i].Status"
+                                                    class="form-select">
+
+                                                <option value="Present">Present</option>
+                                                <option value="Absent">Absent</option>
+                                                <option value="Late">Late</option>
+                                                <option value="Half Day">Half Day</option>
+
+                                            </select>
+                                        </td>
+
+                                        <td>
+                                            <input asp-for="StaffMembers[i].Remarks"
+                                                   class="form-control"
+                                                   placeholder="Optional remarks" />
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3">
+
+                        <button type="submit"
+                                class="btn btn-success px-4">
+                            Save Attendance
+                        </button>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+
+    </form>
+
+</div>

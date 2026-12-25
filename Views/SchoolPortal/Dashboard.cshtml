@@ -1,4 +1,5 @@
- @model SchoolManagementSystem.Models.ViewModels.SchoolDashboardViewModel
+
+@model SchoolManagementSystem.Models.ViewModels.SchoolDashboardViewModel
 
 @{
     ViewData["Title"] = "School Dashboard";
@@ -7,6 +8,8 @@
         Model.UserRole == "SchoolOwner" ||
         Model.UserRole == "Principal" ||
         Model.UserRole == "VicePrincipal";
+
+    bool canManageStaffAttendance = canManageClasses;
 }
 
 <div class="container-fluid mt-4">
@@ -71,13 +74,74 @@
         @if (Model.CanManageStaff)
         {
             <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
-                        <h4>Staff Management</h4>
-                        <p>Manage teachers and school staff.</p>
-                        <span class="badge bg-secondary">Coming Soon</span>
+                <a asp-controller="Staff"
+                   asp-action="Index"
+                   asp-route-schoolId="@Model.SchoolId"
+                   class="text-decoration-none text-dark">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h4>Staff Management</h4>
+                            <p>View and manage school staff members.</p>
+                            <span class="badge bg-success">
+                                Open Staff Management →
+                            </span>
+                        </div>
                     </div>
-                </div>
+                </a>
+            </div>
+        }
+
+        @if (canManageStaffAttendance)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="StaffAttendance"
+                   asp-action="Index"
+                   asp-route-schoolId="@Model.SchoolId"
+                   class="text-decoration-none text-dark">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h4>Staff Attendance</h4>
+                            <p>Mark and manage daily staff attendance.</p>
+                            <span class="badge bg-success">
+                                Open Staff Attendance →
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="StaffAttendance"
+                   asp-action="History"
+                   asp-route-schoolId="@Model.SchoolId"
+                   class="text-decoration-none text-dark">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h4>Staff Attendance History</h4>
+                            <p>View saved attendance records and date-wise reports.</p>
+                            <span class="badge bg-info">
+                                View Attendance History →
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="StaffAttendance"
+                   asp-action="MonthlyReport"
+                   asp-route-schoolId="@Model.SchoolId"
+                   class="text-decoration-none text-dark">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h4>Staff Monthly Report</h4>
+                            <p>View monthly present, absent, late and half-day records for each staff member.</p>
+                            <span class="badge bg-primary">
+                                View Monthly Report →
+                            </span>
+                        </div>
+                    </div>
+                </a>
             </div>
         }
 
@@ -101,18 +165,15 @@
                    asp-action="Index"
                    asp-route-schoolId="@Model.SchoolId"
                    class="text-decoration-none text-dark">
-
                     <div class="card h-100 shadow-sm">
                         <div class="card-body">
-                            <h4>Attendance</h4>
+                            <h4>Student Attendance</h4>
                             <p>Mark and manage daily student attendance.</p>
-
                             <span class="badge bg-success">
-                                Open Attendance Management →
+                                Open Student Attendance →
                             </span>
                         </div>
                     </div>
-
                 </a>
             </div>
         }

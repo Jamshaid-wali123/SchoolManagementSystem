@@ -1,0 +1,218 @@
+
+@model SchoolManagementSystem.Models.ViewModels.StaffMonthlyAttendanceReportViewModel
+
+@{
+    ViewData["Title"] = "Staff Monthly Attendance Report";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold">Staff Monthly Attendance Report</h2>
+            <p class="text-muted mb-0">@Model.SchoolName</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="StaffAttendance"
+               asp-action="History"
+               asp-route-schoolId="@Model.SchoolId"
+               class="btn btn-outline-secondary">
+                Attendance History
+            </a>
+
+            <a asp-controller="SchoolPortal"
+               asp-action="Dashboard"
+               class="btn btn-outline-primary">
+                Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form asp-action="MonthlyReport"
+                  asp-controller="StaffAttendance"
+                  method="get">
+
+                <input type="hidden"
+                       name="schoolId"
+                       value="@Model.SchoolId" />
+
+                <div class="row align-items-end">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">
+                            Select Month
+                        </label>
+
+                        <input type="month"
+                               name="month"
+                               class="form-control"
+                               value="@Model.SelectedMonth.ToString("yyyy-MM")" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i>
+                            Generate Report
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Staff</p>
+                    <h3 class="fw-bold">@Model.TotalStaff</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Present</p>
+                    <h3 class="fw-bold text-success">
+                        @Model.TotalPresent
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Absent</p>
+                    <h3 class="fw-bold text-danger">
+                        @Model.TotalAbsent
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Late</p>
+                    <h3 class="fw-bold text-warning">
+                        @Model.TotalLate
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Half Day</p>
+                    <h3 class="fw-bold text-info">
+                        @Model.TotalHalfDay
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                Monthly Staff Summary -
+                @Model.SelectedMonth.ToString("MMMM yyyy")
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Staff Name</th>
+                            <th>Email</th>
+                            <th>Total Records</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Late</th>
+                            <th>Half Day</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.StaffMembers.Any())
+                        {
+                            var count = 1;
+
+                            foreach (var staff in Model.StaffMembers)
+                            {
+                                <tr>
+                                    <td>@count</td>
+
+                                    <td class="fw-semibold">
+                                        @staff.StaffName
+                                    </td>
+
+                                    <td>@staff.Email</td>
+
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @staff.TotalDays
+                                        </span>
+                                    </td>
+
+                                    <td class="text-success fw-semibold">
+                                        @staff.PresentDays
+                                    </td>
+
+                                    <td class="text-danger fw-semibold">
+                                        @staff.AbsentDays
+                                    </td>
+
+                                    <td class="text-warning fw-semibold">
+                                        @staff.LateDays
+                                    </td>
+
+                                    <td class="text-info fw-semibold">
+                                        @staff.HalfDays
+                                    </td>
+                                </tr>
+
+                                count++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8"
+                                    class="text-center text-muted py-4">
+                                    No staff members found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="text-muted small mb-0">
+                Total Records means the number of attendance entries
+                saved for each staff member in the selected month.
+            </p>
+
+        </div>
+    </div>
+
+</div>

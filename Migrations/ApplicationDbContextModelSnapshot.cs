@@ -466,6 +466,50 @@ namespace SchoolManagementSystem.Migrations
                     b.ToTable("SchoolSettings");
                 });
 
+            modelBuilder.Entity("SchoolManagementSystem.Models.Entities.StaffAttendance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("AttendanceDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("MarkedByUserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("StaffUserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MarkedByUserId");
+
+                    b.HasIndex("StaffUserId");
+
+                    b.HasIndex("SchoolId", "StaffUserId", "AttendanceDate")
+                        .IsUnique();
+
+                    b.ToTable("StaffAttendances");
+                });
+
             modelBuilder.Entity("SchoolManagementSystem.Models.Entities.Student", b =>
                 {
                     b.Property<Guid>("Id")
@@ -657,6 +701,33 @@ namespace SchoolManagementSystem.Migrations
                         .IsRequired();
 
                     b.Navigation("School");
+                });
+
+            modelBuilder.Entity("SchoolManagementSystem.Models.Entities.StaffAttendance", b =>
+                {
+                    b.HasOne("SchoolManagementSystem.Models.ApplicationUser", "MarkedByUser")
+                        .WithMany()
+                        .HasForeignKey("MarkedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolManagementSystem.Models.Entities.School", "School")
+                        .WithMany()
+                        .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SchoolManagementSystem.Models.ApplicationUser", "StaffUser")
+                        .WithMany()
+                        .HasForeignKey("StaffUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MarkedByUser");
+
+                    b.Navigation("School");
+
+                    b.Navigation("StaffUser");
                 });
 
             modelBuilder.Entity("SchoolManagementSystem.Models.Entities.Student", b =>

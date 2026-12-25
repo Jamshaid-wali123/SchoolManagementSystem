@@ -1,0 +1,105 @@
+
+@model SchoolManagementSystem.Models.ViewModels.StaffMemberViewModel
+
+@{
+    ViewData["Title"] = "Staff Details";
+    var schoolId = (Guid)ViewBag.SchoolId;
+    var schoolName = (string)ViewBag.SchoolName;
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Staff Details</h2>
+            <p class="text-muted mb-0">@schoolName</p>
+        </div>
+
+        <a asp-controller="Staff"
+           asp-action="Index"
+           asp-route-schoolId="@schoolId"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Staff
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <div class="d-flex align-items-center mb-4">
+                <div class="bg-primary text-white rounded-circle d-flex
+                            justify-content-center align-items-center me-3"
+                     style="width:70px;height:70px;font-size:28px;">
+                    @(!string.IsNullOrWhiteSpace(Model.FullName)
+                        ? Model.FullName.Substring(0, 1).ToUpper()
+                        : "?")
+                </div>
+
+                <div>
+                    <h3 class="mb-1">@Model.FullName</h3>
+                    <span class="badge bg-info text-dark">
+                        @Model.Role
+                    </span>
+                </div>
+            </div>
+
+            <hr />
+
+            <h5 class="fw-bold mb-3">Personal Information</h5>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Full Name</div>
+                <div class="col-md-8 fw-semibold">
+                    @Model.FullName
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Email Address</div>
+                <div class="col-md-8 fw-semibold">
+                    @Model.Email
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Staff Role</div>
+                <div class="col-md-8 fw-semibold">
+                    @Model.Role
+                </div>
+            </div>
+
+            <hr />
+
+            <h5 class="fw-bold mb-3">Employment Information</h5>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">School</div>
+                <div class="col-md-8 fw-semibold">
+                    @schoolName
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Joining Date</div>
+                <div class="col-md-8 fw-semibold">
+                    @Model.JoinedAtUtc.ToLocalTime().ToString("dd MMMM yyyy")
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Account Status</div>
+                <div class="col-md-8">
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactive</span>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

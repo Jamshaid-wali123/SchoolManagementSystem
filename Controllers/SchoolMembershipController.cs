@@ -42,7 +42,8 @@ namespace SchoolManagementSystem.Controllers
             _userManager = userManager;
         }
 
-        // Display all memberships for a selected school.
+        // Display school memberships and summary.
+        [HttpGet]
         public async Task<IActionResult> Index(Guid? schoolId)
         {
             var schools = await _context.Schools
@@ -58,13 +59,23 @@ namespace SchoolManagementSystem.Controllers
 
             if (schoolId.HasValue)
             {
-                model.Memberships = await _context.SchoolMemberships
+                var memberships = await _context.SchoolMemberships
                     .AsNoTracking()
                     .Include(m => m.User)
                     .Include(m => m.School)
                     .Where(m => m.SchoolId == schoolId.Value)
                     .OrderBy(m => m.User.FullName)
                     .ToListAsync();
+
+                model.Memberships = memberships;
+
+                model.TotalMembers = memberships.Count;
+
+                model.ActiveMembers =
+                    memberships.Count(m => m.IsActive);
+
+                model.InactiveMembers =
+                    memberships.Count(m => !m.IsActive);
             }
 
             return View(model);
@@ -148,6 +159,21 @@ namespace SchoolManagementSystem.Controllers
                 return View(model);
             }
 
+            // Verify selected Identity role.
+            var hasIdentityRole = await _userManager.IsInRoleAsync(
+                user,
+                model.Role);
+
+            if (!hasIdentityRole)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Role),
+                    $"This user does not have the {model.Role} Identity role.");
+
+                return View(model);
+            }
+
+            // Prevent duplicate membership.
             var alreadyMember = await _context.SchoolMemberships
                 .AnyAsync(m =>
                     m.SchoolId == model.SchoolId &&
@@ -184,7 +210,7 @@ namespace SchoolManagementSystem.Controllers
                 new { schoolId = school.Id });
         }
 
-        // Activate or deactivate a membership.
+        // Activate or deactivate membership.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleStatus(Guid id)
@@ -211,7 +237,7 @@ namespace SchoolManagementSystem.Controllers
                 new { schoolId = membership.SchoolId });
         }
 
-        // Load schools into the dropdown.
+        // Load active schools into dropdown.
         private async Task LoadSchoolsAsync()
         {
             var schools = await _context.Schools
@@ -226,7 +252,8 @@ namespace SchoolManagementSystem.Controllers
                 "Name");
         }
 
-        // Provide valid roles to the view.
+        // Available school roles.
+        [NonAction]
         public string[] GetSchoolRoles()
         {
             return SchoolRoles;

@@ -1,0 +1,211 @@
+
+@model SchoolManagementSystem.Models.ViewModels.StaffIndexViewModel
+
+@{
+    ViewData["Title"] = "Staff Management";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Staff Management</h2>
+            <p class="text-muted mb-0">@Model.SchoolName</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Staff"
+               asp-action="Create"
+               asp-route-schoolId="@Model.SchoolId"
+               class="btn btn-primary">
+                Add New Staff
+            </a>
+
+            <a asp-controller="SchoolPortal"
+               asp-action="Dashboard"
+               asp-route-schoolId="@Model.SchoolId"
+               class="btn btn-outline-secondary">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Staff</h6>
+                    <h2>@Model.TotalStaff</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Active Staff</h6>
+                    <h2 class="text-success">@Model.ActiveStaff</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Inactive Staff</h6>
+                    <h2 class="text-danger">@Model.InactiveStaff</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Staff Members</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (!Model.StaffMembers.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    No staff members found for this school.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @{
+                                int count = 1;
+                            }
+
+                            @foreach (var staff in Model.StaffMembers)
+                            {
+                                <tr>
+                                    <td>@count</td>
+                                    <td>@staff.FullName</td>
+                                    <td>@staff.Email</td>
+
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            @staff.Role
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (staff.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @staff.JoinedAtUtc.ToLocalTime().ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex gap-2 flex-wrap">
+
+                                            <a asp-controller="Staff"
+                                               asp-action="Details"
+                                               asp-route-schoolId="@Model.SchoolId"
+                                               asp-route-userId="@staff.UserId"
+                                               class="btn btn-sm btn-info text-white">
+                                                View Details
+                                            </a>
+
+                                            <a asp-controller="Staff"
+                                               asp-action="Edit"
+                                               asp-route-schoolId="@Model.SchoolId"
+                                               asp-route-userId="@staff.UserId"
+                                               class="btn btn-sm btn-warning">
+                                                Edit Role
+                                            </a>
+
+                                            <form asp-controller="Staff"
+                                                  asp-action="ToggleStatus"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="schoolId"
+                                                       value="@Model.SchoolId" />
+
+                                                <input type="hidden"
+                                                       name="userId"
+                                                       value="@staff.UserId" />
+
+                                                @if (staff.IsActive)
+                                                {
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-danger"
+                                                            onclick="return confirm('Are you sure you want to deactivate this staff member?');">
+                                                        Deactivate
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success">
+                                                        Activate
+                                                    </button>
+                                                }
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                count++;
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

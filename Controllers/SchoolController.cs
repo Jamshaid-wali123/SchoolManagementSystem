@@ -1,9 +1,11 @@
 
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SchoolManagementSystem.Authorization;
 using SchoolManagementSystem.Data;
+using SchoolManagementSystem.Models;
 using SchoolManagementSystem.Models.Entities;
 using SchoolManagementSystem.Models.ViewModels;
 using System.Text.RegularExpressions;
@@ -14,10 +16,14 @@ namespace SchoolManagementSystem.Controllers
     public class SchoolController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public SchoolController(ApplicationDbContext context)
+        public SchoolController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         // GET: School
@@ -59,8 +65,54 @@ namespace SchoolManagementSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(SchoolFormViewModel model)
         {
+            // Validate School Owner email
+            if (string.IsNullOrWhiteSpace(model.OwnerEmail))
+            {
+                ModelState.AddModelError(
+                    nameof(model.OwnerEmail),
+                    "School Owner email is required.");
+            }
+
             if (!ModelState.IsValid)
                 return View(model);
+
+            // Find registered user
+            var ownerEmail = model.OwnerEmail.Trim();
+
+            var owner = await _userManager.FindByEmailAsync(ownerEmail);
+
+            if (owner == null)
+            {
+                ModelState.AddModelError(
+                    nameof(model.OwnerEmail),
+                    "No registered user found with this email.");
+
+                return View(model);
+            }
+
+            // Check whether user is active
+            if (!owner.IsActive)
+            {
+                ModelState.AddModelError(
+                    nameof(model.OwnerEmail),
+                    "This user account is inactive.");
+
+                return View(model);
+            }
+
+            // Verify SchoolOwner role
+            var isSchoolOwner = await _userManager.IsInRoleAsync(
+                owner,
+                RoleConstants.SchoolOwner);
+
+            if (!isSchoolOwner)
+            {
+                ModelState.AddModelError(
+                    nameof(model.OwnerEmail),
+                    "This user does not have the SchoolOwner role.");
+
+                return View(model);
+            }
 
             var code = model.Code.Trim().ToUpperInvariant();
             var slug = GenerateSlug(model.Slug);
@@ -92,6 +144,7 @@ namespace SchoolManagementSystem.Controllers
                 return View(model);
             }
 
+            // Create School
             var school = new School
             {
                 Name = model.Name.Trim(),
@@ -104,11 +157,24 @@ namespace SchoolManagementSystem.Controllers
                 CreatedAtUtc = DateTime.UtcNow
             };
 
-            _context.Schools.Add(school);
+            // Link School Owner with School
+            var membership = new SchoolMembership
+            {
+                SchoolId = school.Id,
+                UserId = owner.Id,
+                Role = RoleConstants.SchoolOwner,
+                IsActive = true,
+                JoinedAtUtc = DateTime.UtcNow
+            };
 
+            _context.Schools.Add(school);
+            _context.SchoolMemberships.Add(membership);
+
+            // Both records are saved together
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = "School created successfully.";
+            TempData["Success"] =
+                "School created and School Owner assigned successfully.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -223,6 +289,7 @@ namespace SchoolManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Generate URL-friendly school slug
         private static string GenerateSlug(string value)
         {
             return Regex.Replace(

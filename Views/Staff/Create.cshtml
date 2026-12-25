@@ -1,0 +1,91 @@
+
+@model SchoolManagementSystem.Models.ViewModels.StaffCreateViewModel
+
+@{
+    ViewData["Title"] = "Add New Staff";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Add New Staff Member</h4>
+        </div>
+
+        <div class="card-body">
+
+            <p class="text-muted">
+                School: <strong>@ViewBag.SchoolName</strong>
+            </p>
+
+            <form asp-controller="Staff"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="SchoolId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="UserEmail"
+                           class="form-label"></label>
+
+                    <input asp-for="UserEmail"
+                           class="form-control"
+                           placeholder="teacher@schoolms.com" />
+
+                    <span asp-validation-for="UserEmail"
+                          class="text-danger">
+                    </span>
+
+                    <small class="text-muted">
+                        Enter an email address of an already registered user.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Role"
+                           class="form-label"></label>
+
+                    <select asp-for="Role"
+                            asp-items="ViewBag.StaffRoles"
+                            class="form-select">
+                        <option value="">-- Select Staff Role --</option>
+                    </select>
+
+                    <span asp-validation-for="Role"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Add Staff Member
+                    </button>
+
+                    <a asp-controller="Staff"
+                       asp-action="Index"
+                       asp-route-schoolId="@Model.SchoolId"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
